@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chemillion — Daily Chemistry</title>
+<style>
+:root{--bg:#f5f7f4;--paper:#fff;--ink:#17231d;--muted:#6e7c73;--line:#e3e9e3;--green:#176b4b;--mint:#e7f3ec;--gold:#e6b84b;--shadow:0 12px 35px rgba(25,50,35,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}.shell{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.7px;font-size:22px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+.pill{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--green);background:var(--mint);padding:7px 11px;border-radius:99px}
+.hero{margin-bottom:22px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:800}
+h1{font-size:clamp(32px,7vw,48px);letter-spacing:-2px;line-height:1.05;margin:9px 0 9px}
+.sub{color:var(--muted);margin:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(20px,5vw,32px)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+.counter{font-size:13px;color:var(--muted);font-weight:700}
+.progress{height:7px;background:#edf1ed;border-radius:99px;overflow:hidden;margin-bottom:30px}
+.progress>div{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s}
+.qtag{font-size:12px;color:var(--green);font-weight:850;text-transform:uppercase;letter-spacing:.12em}
+h2{font-size:clamp(23px,5vw,30px);letter-spacing:-.8px;line-height:1.2;margin:9px 0 8px}
+.hint{color:var(--muted);margin:0 0 22px}
+.answer-row{display:flex;gap:10px}
+input{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:14px 15px;outline:none;background:#fcfdfc;color:var(--ink)}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,75,.1)}
+button{border:0;border-radius:12px;padding:13px 19px;background:var(--green);color:#fff;font-weight:800;cursor:pointer;transition:transform .12s,opacity .12s}
+button:hover{transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.secondary{background:#eef3ef;color:var(--ink)}
+.feedback{margin-top:16px;padding:14px 15px;border-radius:13px;background:var(--mint);display:none}
+.feedback.show{display:block}.feedback strong{display:block;font-size:18px;color:var(--green)}
+.feedback p{margin:3px 0 0;color:#496256;font-size:14px}
+.footer-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:12px}
+.score-mini{font-size:13px;color:var(--muted)}.score-mini b{color:var(--ink)}
+.note{font-size:12px;color:var(--muted);margin:18px 2px 0}
+.results{display:none}.results.show{display:block}.game.hidden{display:none}
+.score-big{font-size:62px;line-height:1;font-weight:900;letter-spacing:-3px;margin:12px 0 4px;color:var(--green)}
+.result-list{margin:24px 0 0;border-top:1px solid var(--line)}
+.result-item{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.result-item span:first-child{color:var(--muted)}
+.result-item b{white-space:nowrap}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.actions button{flex:1}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+@media(max-width:520px){.answer-row{flex-direction:column}.answer-row button{width:100%}.footer-row{align-items:flex-start;flex-direction:column}.topline{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><div class="logo">C</div>chemillion</div>
+  <div class="pill">Daily challenge</div>
+</header>
+<section class="hero">
+  <div class="eyebrow" id="dateLabel">TODAY'S CHALLENGE</div>
+  <h1>Seven questions.<br>One chemistry brain.</h1>
+  <p class="sub">Think beyond the obvious. The rarer your valid answer, the more points you earn.</p>
+</section>
+
+<main class="panel game" id="game">
+  <div class="topline"><div class="qtag">Daily chemistry challenge</div><div class="counter" id="counter">QUESTION 1 OF 7</div></div>
+  <div class="progress"><div id="progressFill"></div></div>
+  <div class="qtag" id="category">ELEMENTS</div>
+  <h2 id="question">Name a transition metal.</h2>
+  <p class="hint" id="hint">Any officially recognised transition metal is accepted.</p>
+  <form id="answerForm" class="answer-row">
+    <input id="answerInput" autocomplete="off" placeholder="Type your answer…" aria-label="Your answer" required>
+    <button id="submitBtn" type="submit">Lock it in</button>
+  </form>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="footer-row">
+    <div class="score-mini">Your score: <b id="runningScore">0</b> pts</div>
+    <button id="nextBtn" class="secondary" hidden>Next question →</button>
+  </div>
+  <p class="note">One answer per question. Answers are case-insensitive. This demo uses sample rarity data, not live player submissions.</p>
+</main>
+
+<section class="panel results" id="results">
+  <div class="eyebrow">Challenge complete</div>
+  <h2>Your chemistry instincts, scored.</h2>
+  <div class="score-big" id="finalScore">0</div>
+  <div class="sub">points out of a possible 700</div>
+  <div class="result-list" id="resultList"></div>
+  <div class="actions">
+    <button id="shareBtn">Copy results</button>
+    <button class="secondary" id="replayBtn">Play again</button>
+  </div>
+  <p class="note">Your results are stored only in this browser for this demo.</p>
+</section>
+<footer>CHEMILLION · A daily chemistry word-and-knowledge game</footer>
+</div>
+<script>
+const questions = [
+ {category:"Elements",q:"Name a transition metal.",hint:"Any officially recognised transition metal is accepted.",answers:{
+  iron:{points:12,count:38},copper:{points:25,count:25},nickel:{points:39,count:16},cobalt:{points:53,count:11},titanium:{points:61,count:9},rhenium:{points:88,count:3},osmium:{points:94,count:2},technetium:{points:97,count:1}
+ }},
+ {category:"Periodic table",q:"Name a noble gas.",hint:"Think beyond helium and neon.",answers:{
+  helium:{points:12,count:40},neon:{points:24,count:28},argon:{points:38,count:18},krypton:{points:62,count:9},xenon:{points:83,count:4},radon:{points:94,count:2},oganesson:{points:98,count:1}
+ }},
+ {category:"Organic chemistry",q:"Name an organic compound.",hint:"A specific compound, not just a family such as alcohols.",answers:{
+  ethanol:{points:10,count:42},methane:{points:23,count:29},acetone:{points:41,count:17},benzene:{points:59,count:10},limonene:{points:83,count:4},vanillin:{points:91,count:2},indigo:{points:96,count:1}
+ }},
+ {category:"Properties",q:"Name an element with a melting point above 1,000 °C.",hint:"The element must be solid at room temperature.",answers:{
+  iron:{points:18,count:32},copper:{points:29,count:24},nickel:{points:43,count:16},chromium:{points:61,count:10},molybdenum:{points:82,count:5},tungsten:{points:91,count:3},rhenium:{points:97,count:1}
+ }},
+ {category:"Applied chemistry",q:"Name a chemical used in pharmaceuticals.",hint:"Give the name of a chemical substance or active ingredient.",answers:{
+  paracetamol:{points:12,count:39},ibuprofen:{points:23,count:30},aspirin:{points:34,count:21},amoxicillin:{points:52,count:12},warfarin:{points:74,count:7},tacrolimus:{points:91,count:2},ivermectin:{points:96,count:1}
+ }},
+ {category:"Acids and bases",q:"Name an acid.",hint:"Use a specific acid name rather than simply 'acid'.",answers:{
+  hydrochloricacid:{points:10,count:45},sulfuricacid:{points:22,count:31},nitricacid:{points:38,count:19},phosphoricacid:{points:55,count:12},citricacid:{points:66,count:9},perchloricacid:{points:88,count:3},fluoroantimonicacid:{points:97,count:1}
+ }},
+ {category:"Inorganic chemistry",q:"Name a compound containing sulfur.",hint:"Give a specific chemical formula name or common compound name.",answers:{
+  sulfurdioxide:{points:16,count:34},sodiumsulfate:{points:29,count:24},hydrogensulfide:{points:44,count:16},coppersulfate:{points:56,count:12},thiosulfate:{points:73,count:7},sulfurhexafluoride:{points:89,count:3},sodiumthiosulfate:{points:94,count:2}
+ }}
+];
+const aliases = {
+ "fe":"iron","cu":"copper","ni":"nickel","co":"cobalt","ti":"titanium","w":"tungsten","mo":"molybdenum","re":"rhenium","os":"osmium","tc":"technetium",
+ "hcl":"hydrochloricacid","h2so4":"sulfuricacid","hno3":"nitricacid","h3po4":"phosphoricacid","cuso4":"coppersulfate","so2":"sulfurdioxide","h2s":"hydrogensulfide","sf6":"sulfurhexafluoride","na2so4":"sodiumsulfate","na2s2o3":"sodiumthiosulfate"
+};
+let index=0,score=0,locked=false,results=[];
+const $=id=>document.getElementById(id);
+const normalize=s=>s.toLowerCase().trim().replace(/[\s₀-₉_()-]/g,"").replace(/₂/g,"2").replace(/₃/g,"3");
+function render(){
+ const q=questions[index];
+ $("counter").textContent=`QUESTION ${index+1} OF 7`;
+ $("progressFill").style.width=`${index/7*100}%`;
+ $("category").textContent=q.category.toUpperCase();
+ $("question").textContent=q.q;$("hint").textContent=q.hint;
+ $("answerInput").value="";$("answerInput").disabled=false;$("submitBtn").disabled=false;
+ $("feedback").className="feedback";$("feedback").innerHTML="";
+ $("nextBtn").hidden=true;$("answerInput").focus();locked=false;
+}
+$("answerForm").addEventListener("submit",e=>{
+ e.preventDefault();if(locked)return;
+ const raw=$("answerInput").value;
+ let key=normalize(raw);key=aliases[key]||key;
+ const match=questions[index].answers[key];
+ locked=true;$("answerInput").disabled=true;$("submitBtn").disabled=true;
+ if(match){
+  score+=match.points;
+  $("feedback").innerHTML=`<strong>+${match.points} points</strong><p>Accepted answer. In our sample crowd, ${match.count} out of 100 players chose this answer.</p>`;
+  results.push({question:questions[index].q,answer:raw,points:match.points,valid:true});
+ }else{
+  $("feedback").innerHTML=`<strong>Not in the answer list</strong><p>For this prototype, that answer isn't recognised. Try a listed example next time.</p>`;
+  results.push({question:questions[index].q,answer:raw,points:0,valid:false});
+ }
+ $("feedback").classList.add("show");$("runningScore").textContent=score;
+ $("nextBtn").hidden=false;$("nextBtn").textContent=index===6?"See my results →":"Next question →";
+ $("progressFill").style.width=`${(index+1)/7*100}%`;
+});
+$("nextBtn").addEventListener("click",()=>{
+ if(index<6){index++;render()}else showResults();
+});
+function showResults(){
+ $("game").classList.add("hidden");$("results").classList.add("show");
+ $("finalScore").textContent=score;
+ $("resultList").innerHTML=results.map((r,i)=>`<div class="result-item"><span>${i+1}. ${r.question}<br><small>${escapeHtml(r.answer)} ${r.valid?"· accepted":"· not recognised"}</small></span><b>${r.points} pts</b></div>`).join("");
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("replayBtn").addEventListener("click",()=>{index=0;score=0;results=[];$("runningScore").textContent="0";$("results").classList.remove("show");$("game").classList.remove("hidden");render()});
+$("shareBtn").addEventListener("click",async()=>{
+ const text=`Chemillion daily challenge: ${score}/700 points\n`+results.map((r,i)=>`${i+1}. ${r.answer}: ${r.points} pts`).join("\n");
+ try{await navigator.clipboard.writeText(text);$("shareBtn").textContent="Copied!"}catch{$("shareBtn").textContent="Copy unavailable"}
+});
+$("dateLabel").textContent="DAILY CHALLENGE · "+new Intl.DateTimeFormat(undefined,{weekday:"long",month:"long",day:"numeric"}).format(new Date()).toUpperCase();
+render();
+</script>
+</body>
+</html>
